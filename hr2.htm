@@ -1,0 +1,450 @@
+```html
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Skill Matrix — Final Integrated (Unified Inputs)</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{ --rim:3px; --anim-speed:6s; --bg-dark:#0f172a; --panel:#121826; --card:#071224; --muted:#9fb0d6; }
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Poppins',system-ui,Roboto,Arial}
+body{min-height:100vh;background:linear-gradient(180deg,#0f172a,#122033);color:#e6eef8;padding:18px}
+
+/* RGB perimeter outside */
+.rgb-line{position:relative;border-radius:12px;background:var(--panel);overflow:visible}
+.rgb-line::before{
+  content:"";position:absolute;top:-3px;left:-3px;right:-3px;bottom:-3px;border-radius:inherit;
+  background:linear-gradient(90deg,#ff004c,#ff7a00,#ffd300,#66ff66,#00d4ff,#6b6bff,#ff66c4,#ff004c);
+  background-size:400% 400%;animation:rgb-rotate var(--anim-speed) linear infinite;z-index:-1;
+}
+@keyframes rgb-rotate{0%{background-position:0% 50%}100%{background-position:400% 50%}}
+input,textarea,button,select{position:relative;z-index:2}
+
+/* header / top bar */
+.header{display:flex;align-items:center;gap:12px;justify-content:center;margin-bottom:6px}
+.header img{width:56px;height:56px;border-radius:10px;object-fit:cover}
+.logo-text{font-weight:700;font-size:20px}
+
+/* topbar: only Logout / small label */
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:10px 0;margin-bottom:12px}
+.topbar-inner{width:100%;max-width:1100px;margin:0 auto;display:flex;align-items:center;justify-content:space-between}
+.top-actions{display:flex;align-items:center;gap:10px}
+.btn-logout{padding:10px 14px;border-radius:8px;border:0;background:#dc2626;color:white;cursor:pointer}
+
+/* layout */
+.container{max-width:1100px;margin:0 auto}
+.page{display:none;padding:10px}
+.page.active{display:block}
+
+/* login card */
+.login-wrap{display:flex;justify-content:center;align-items:center;min-height:60vh}
+.login-card{width:100%;max-width:520px;padding:28px;border-radius:12px;box-shadow:0 18px 40px rgba(2,6,23,0.6);background:linear-gradient(180deg,rgba(0,0,0,0.25),rgba(0,0,0,0.15))}
+.login-card h2{font-size:28px;margin-bottom:6px;text-align:center}
+.login-card p{color:var(--muted);text-align:center;margin-bottom:12px}
+.login-card input{width:100%;padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.06);background:#070b10;color:#e6eef8;margin:10px 0}
+.btn{display:inline-block;padding:12px 16px;border-radius:10px;border:0;font-weight:700;cursor:pointer}
+.btn-primary{background:linear-gradient(90deg,#3b82f6,#06b6d4);color:#011}
+.btn-ghost{background:transparent;border:1px solid rgba(255,255,255,0.06);color:#e6eef8}
+
+/* dashboard layout */
+.dashboard{display:grid;grid-template-columns:260px 1fr;gap:18px}
+.sidebar{padding:14px;border-radius:12px;background:linear-gradient(180deg,#0b1220,#0e1a2b)}
+.profile{display:flex;gap:10px;align-items:center;margin-bottom:12px}
+.profile img{width:56px;height:56px;border-radius:10px}
+.menu{display:flex;flex-direction:column;gap:8px}
+.menu button{background:transparent;border:0;color:var(--muted);padding:10px;border-radius:8px;text-align:left;cursor:pointer}
+.menu button.active{background:linear-gradient(90deg,#3b82f6,#06b6d4);color:#001}
+
+/* main panels */
+.mainpanel{background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));padding:18px;border-radius:12px;box-shadow:0 14px 30px rgba(2,6,23,0.5)}
+.panel{display:none}
+.panel.active{display:block}
+.h2{font-size:20px;margin-bottom:8px}
+.track{display:flex;gap:12px;overflow-x:auto;padding:8px 4px}
+.track-card{flex:0 0 300px;background:var(--card);padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.03)}
+.card{background:var(--card);padding:12px;border-radius:10px;margin-bottom:12px;border:1px solid rgba(255,255,255,0.03)}
+.small{color:var(--muted);font-size:14px}
+@media (max-width:900px){ .dashboard{grid-template-columns:1fr} .sidebar{order:2} .mainpanel{order:1} }
+
+/* ========== Unified form styles for CreateProfile / AllJobs / Hunt / Chat ========== */
+.form-row{
+  display:flex;
+  gap:14px;
+  align-items:center;
+  margin-top:12px;
+  flex-wrap:wrap;
+}
+.form-input{
+  flex:1 1 220px;
+  min-width:220px;
+  padding:12px 14px;
+  border-radius:10px;
+  border:1px solid rgba(255,255,255,0.06);
+  background:var(--card);
+  color:#e6eef8;
+  font-size:15px;
+  outline:none;
+  transition:box-shadow .18s, transform .12s;
+  box-shadow: inset 0 2px 6px rgba(0,0,0,0.45);
+}
+.form-input[type="file"]{
+  padding:8px;
+  background:#0a162b;
+  color:#cfd7e6;
+  cursor:pointer;
+}
+textarea.form-input{resize:vertical;min-height:100px}
+.form-input:focus{
+  box-shadow: 0 0 0 4px rgba(6,182,212,0.06), inset 0 2px 6px rgba(0,0,0,0.45);
+  transform:translateY(-1px);
+}
+.btn.large{
+  padding:14px 26px;
+  border-radius:12px;
+  font-size:16px;
+  white-space:nowrap;
+  box-shadow: 0 10px 24px rgba(2,6,23,0.45);
+}
+@media (max-width:880px){
+  .form-row{flex-direction:column;}
+  .form-input,.btn.large{width:100%;min-width:0;}
+}
+</style>
+</head>
+<body>
+  <div class="container">
+    <!-- header -->
+    <header class="header">
+      <img src="https://images.unsplash.com/photo-1519389950473-47ba0277781c?w=200" alt="logo">
+      <div class="logo-text">Skill Matrix</div>
+    </header>
+
+    <!-- topbar (only small right area when logged in) -->
+    <div class="topbar">
+      <div class="topbar-inner">
+        <div><!-- intentionally empty — avoids repeating buttons --></div>
+        <div class="top-actions" id="topActions" style="display:none;">
+          <div id="signedMini" style="color:#9fb0d6;margin-right:8px"></div>
+          <button id="topLogout" class="btn-logout" onclick="logout()">Logout</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- LOGIN PAGE -->
+    <div id="login" class="page active">
+      <div class="login-wrap">
+        <div class="login-card rgb-line">
+          <h2>Login / signup</h2>
+          <p>Enter credentials to continue</p>
+          <input id="username" placeholder="Username or email" autocomplete="username">
+          <input id="password" type="password" placeholder="Password" autocomplete="current-password">
+          <div style="display:flex;gap:10px;margin-top:10px">
+            <button id="btnLogin" class="btn btn-primary">Login</button>
+            <button id="btnSignup" class="btn btn-ghost">Signup</button>
+          </div>
+          <hr style="margin:16px 0;border-color:rgba(255,255,255,0.06)">
+          <input id="googleEmail" placeholder="Google Email">
+          <button id="btnGoogle" class="btn btn-primary" style="background:#fff;color:#111;margin-top:8px">Login with Google (demo)</button>
+          <p id="loginMsg" style="text-align:center;margin-top:12px;color:#6ee7b7"></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- HOME / DASHBOARD -->
+    <div id="home" class="page">
+      <div class="dashboard">
+        <aside class="sidebar rgb-line">
+          <div class="profile">
+            <img id="sideAvatar" src="https://randomuser.me/api/portraits/men/12.jpg" alt="">
+            <div><div id="sideName" style="font-weight:700">Guest</div><div class="small">Member since demo</div></div>
+          </div>
+          <div class="menu">
+            <button data-key="overview" class="active" onclick="activate(this)">Overview</button>
+            <button data-key="create" onclick="activate(this)">Create Profile</button>
+            <button data-key="alljobs" onclick="activate(this)">All Jobs</button>
+            <button data-key="hunt" onclick="activate(this)">Hunt</button>
+            <button data-key="about" onclick="activate(this)">About</button>
+          </div>
+        </aside>
+
+        <main class="mainpanel">
+          <section id="panel-overview" class="panel active rgb-line">
+            <h2 class="h2">Overview</h2>
+            <div id="signedAs" class="small">Signed in as: Guest</div>
+            <h3 style="margin-top:14px">Top Freelancers</h3>
+            <div id="topFreelancers" class="track"></div>
+            <h3 style="margin-top:14px">Recent Jobs</h3>
+            <div id="jobsTrack" class="track"></div>
+          </section>
+
+          <!-- Create Profile -->
+          <section id="panel-create" class="panel rgb-line" style="padding:22px;">
+            <h2 class="h2">Create Profile</h2>
+
+            <div class="form-row">
+              <input id="expertise" class="form-input" placeholder="Expertise (e.g., Web Dev)">
+              <input id="domain"    class="form-input" placeholder="Domain (e.g., IT)">
+              <input id="cost"      class="form-input" type="number" placeholder="Expected Fees">
+              <input id="resume"    class="form-input" type="file">
+              <button id="saveProfile" class="btn btn-primary large">Save Profile</button>
+            </div>
+
+            <span id="profileMsg" class="small" style="margin-top:12px;display:block;color:#8ee7c2;"></span>
+          </section>
+
+          <!-- All Jobs (uses unified inputs) -->
+          <section id="panel-alljobs" class="panel rgb-line">
+            <h2 class="h2">All Jobs</h2>
+            <div class="card rgb-line">
+              <h4>Post a Job</h4>
+
+              <div class="form-row">
+                <input id="jobTitle" class="form-input" placeholder="Job Title">
+                <input id="jobLocation" class="form-input" placeholder="Location">
+              </div>
+
+              <div class="form-row">
+                <input id="jobBudget" class="form-input" placeholder="Budget">
+                <textarea id="jobDesc" class="form-input" placeholder="Job Description"></textarea>
+              </div>
+
+              <div style="margin-top:8px"><button id="postJob" class="btn btn-primary large">Post Job</button></div>
+            </div>
+            <div id="jobList"></div>
+          </section>
+
+          <!-- Hunt (search uses unified input) -->
+          <section id="panel-hunt" class="panel rgb-line">
+            <h2 class="h2">Find Freelancers</h2>
+
+            <div class="form-row">
+              <input id="searchBar" class="form-input" placeholder="Search (plumber, mechanic...)" oninput="searchFreelancers()">
+            </div>
+
+            <div style="display:flex;gap:8px;margin-top:12px">
+              <button onclick="sortFreelancers('rating')" class="btn btn-ghost">Rating</button>
+              <button onclick="sortFreelancers('jobs')" class="btn btn-ghost">Jobs</button>
+              <button onclick="sortFreelancers('cost')" class="btn btn-ghost">Cost</button>
+            </div>
+
+            <div id="freelancerList" style="margin-top:12px"></div>
+          </section>
+
+          <section id="panel-about" class="panel rgb-line">
+            <h2 class="h2">About</h2>
+            <p class="small">Skill Matrix connects clients and freelancers in a trusted space.</p>
+          </section>
+        </main>
+      </div>
+    </div>
+  </div>
+
+<script>
+/* ---- safe localStorage helpers ---- */
+function safeGet(k, fallback){ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):fallback; }catch(e){ return fallback; } }
+function safeSet(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){console.warn(e);} }
+
+/* ---- initial data ---- */
+let users = safeGet('sm_users', []);
+let freelancers = safeGet('sm_freelancers', null);
+let jobs = safeGet('sm_jobs', null);
+
+if(!Array.isArray(freelancers) || freelancers.length===0){
+  freelancers = [
+    {name:'Soor',expertise:'DBMS',domain:'IT',cost:800,ratings:[5,4],jobs:2,comments:[],img:'https://randomuser.me/api/portraits/men/12.jpg'},
+    {name:'Amit',expertise:'Plumber',domain:'Plumbing',cost:250,ratings:[5],jobs:10,comments:[],img:'https://randomuser.me/api/portraits/men/45.jpg'},
+    {name:'Neha',expertise:'Electrician',domain:'Electrical',cost:300,ratings:[4,5],jobs:6,comments:[],img:'https://randomuser.me/api/portraits/women/68.jpg'}
+  ];
+  safeSet('sm_freelancers', freelancers);
+}
+if(!Array.isArray(jobs) || jobs.length===0){
+  jobs = [
+    {title:'Fix kitchen sink',desc:'Leaky sink — needs replacement',postedBy:'Homeowner',location:'Mumbai',budget:'₹1500',duration:'1 day',skills:['plumbing'],chat:[]},
+    {title:'Install ceiling fan',desc:'Ceiling fan wiring and mount',postedBy:'Client',location:'Delhi',budget:'₹1200',duration:'2 hours',skills:['electrician'],chat:[]}
+  ];
+  safeSet('sm_jobs', jobs);
+}
+
+/* ---- state ---- */
+let currentUser = safeGet('sm_current', null);
+
+/* ---- helpers ---- */
+function esc(s){ return String(s||'') }
+function avg(arr){ if(!arr||!arr.length) return 0; return (arr.reduce((a,b)=>a+b,0)/arr.length).toFixed(1); }
+
+/* ---- navigation / views ---- */
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  const el = document.getElementById(id);
+  if(el) el.classList.add('active');
+  // topActions only when dashboard visible
+  if(id === 'home'){
+    document.getElementById('topActions').style.display = 'flex';
+    document.getElementById('signedMini').innerText = currentUser ? (currentUser.username || currentUser.email) : '';
+  } else {
+    document.getElementById('topActions').style.display = 'none';
+  }
+}
+
+/* ---- signup/login flow ---- */
+document.getElementById('btnSignup').addEventListener('click', ()=>{
+  const u = document.getElementById('username').value.trim();
+  const p = document.getElementById('password').value;
+  if(!u || !p){ document.getElementById('loginMsg').innerText='Fill both fields'; return; }
+  if(users.find(x=>x.username===u)){ document.getElementById('loginMsg').innerText='User exists — login instead'; return; }
+  users.push({username:u,password:p,email:u});
+  safeSet('sm_users', users);
+  currentUser = {username:u,email:u};
+  safeSet('sm_current', currentUser);
+  document.getElementById('loginMsg').innerText = 'Account created — signing in...';
+  setTimeout(()=> afterLogin(), 300);
+});
+
+document.getElementById('btnLogin').addEventListener('click', ()=>{
+  const u = document.getElementById('username').value.trim();
+  const p = document.getElementById('password').value;
+  const found = users.find(x=>x.username===u && x.password===p);
+  if(found){
+    currentUser = found;
+    safeSet('sm_current', currentUser);
+    afterLogin();
+  } else {
+    document.getElementById('loginMsg').innerText = 'Invalid credentials — demo fallback in 600ms';
+    setTimeout(()=>{ currentUser = {username: u || 'Demo', email: ''}; safeSet('sm_current', currentUser); afterLogin(); }, 600);
+  }
+});
+
+document.getElementById('btnGoogle').addEventListener('click', ()=>{
+  const ge = document.getElementById('googleEmail').value.trim();
+  if(!ge){ document.getElementById('loginMsg').innerText='Enter Google email'; return; }
+  const code = Math.floor(100000 + Math.random()*900000);
+  const entered = prompt('Demo verification code: ' + code + '\nEnter code to confirm');
+  if(String(entered) === String(code)){
+    currentUser = {username:'GoogleUser', email:ge};
+    safeSet('sm_current', currentUser);
+    afterLogin();
+  } else { alert('Verification failed'); }
+});
+
+function afterLogin(){
+  try{
+    showPage('home');
+    document.getElementById('sideName').innerText = currentUser.username || currentUser.email || 'Guest';
+    document.getElementById('signedAs').innerText = 'Signed in as: ' + (currentUser.username || currentUser.email || 'Guest');
+    renderAll();
+  }catch(err){
+    console.error('afterLogin error',err);
+  }
+}
+
+function logout(){
+  currentUser = null;
+  safeSet('sm_current', null);
+  document.getElementById('topActions').style.display='none';
+  showPage('login');
+}
+
+/* ---- render helpers ---- */
+function renderTopFreelancers(){
+  const out = document.getElementById('topFreelancers'); out.innerHTML='';
+  try{
+    (freelancers.slice(0,6)).forEach(f=>{
+      const d=document.createElement('div'); d.className='track-card rgb-line';
+      d.innerHTML = `<div style="display:flex;gap:10px;align-items:center"><img src="${f.img}" width="56" height="56" style="border-radius:8px"><div><strong>${esc(f.name)}</strong><div class="small">${esc(f.expertise)}</div></div></div>`;
+      out.appendChild(d);
+    });
+  }catch(e){ console.error(e); out.innerHTML = '<div class="track-card">No freelancers</div>'; }
+}
+
+function renderJobs(){
+  const track = document.getElementById('jobsTrack'); track.innerHTML='';
+  const jobList = document.getElementById('jobList'); jobList.innerHTML='';
+  try{
+    jobs.forEach((j,i)=>{
+      const el = document.createElement('div'); el.className='track-card';
+      el.innerHTML = `<strong>${esc(j.title)}</strong><div class="small">${esc(j.location)} • ${esc(j.budget)}</div><div style="color:var(--muted)">${esc(j.desc)}</div><div style="margin-top:8px"><button class="btn btn-primary" onclick="openChat(${i})">Apply & Chat</button></div>`;
+      track.appendChild(el);
+
+      const full = document.createElement('div'); full.className='card rgb-line';
+      full.innerHTML = `<h3 style="margin:0 0 8px 0">${esc(j.title)}</h3><div class="small">${esc(j.location)} • ${esc(j.duration)} • ${esc(j.budget)}</div><p style="color:var(--muted)">${esc(j.desc)}</p><div style="margin-top:8px"><button class="btn btn-primary" onclick="openChat(${i})">Apply & Chat</button>${(currentUser && currentUser.username===j.postedBy)?' <button class="btn btn-ghost" onclick="removeJob('+i+')">Remove</button>':''}</div>`;
+      jobList.appendChild(full);
+    });
+  }catch(e){ console.error(e); track.innerHTML='<div class="track-card">No jobs</div>'; jobList.innerHTML='<div class="card">No jobs</div>'; }
+}
+
+function renderFreelancersList(list){
+  const out = document.getElementById('freelancerList'); out.innerHTML='';
+  try{
+    (list||freelancers).forEach((f,i)=>{
+      const el = document.createElement('div'); el.className='card rgb-line';
+      el.innerHTML = `<div style="display:flex;gap:12px;align-items:center"><img src="${f.img}" width="72" height="72" style="border-radius:10px"><div><strong>${esc(f.name)}</strong><div class="small">${esc(f.expertise)} — ${esc(f.domain)}</div><div class="small">₹${esc(f.cost)} • Jobs: ${esc(f.jobs)}</div></div></div><div style="margin-top:8px"><button class="btn btn-primary" onclick="viewFreelancer(${i})">View</button></div>`;
+      out.appendChild(el);
+    });
+  }catch(e){ console.error(e); out.innerHTML='<div class="card">No freelancers</div>'; }
+}
+
+/* ---- actions ---- */
+document.getElementById('saveProfile').addEventListener('click', ()=>{
+  if(!currentUser) return alert('Please login');
+  const ex=document.getElementById('expertise').value.trim(), dom=document.getElementById('domain').value.trim(), cost=Number(document.getElementById('cost').value||0);
+  const resumeInput = document.getElementById('resume');
+  let resumeName = '';
+  if(resumeInput && resumeInput.files && resumeInput.files[0]) resumeName = resumeInput.files[0].name;
+  if(!ex||!dom||!cost) return alert('Please fill expertise, domain and cost');
+  freelancers.unshift({name:currentUser.username||'User',expertise:ex,domain:dom,cost:cost,ratings:[],jobs:0,comments:[],img:'https://randomuser.me/api/portraits/lego/1.jpg',resume:resumeName});
+  safeSet('sm_freelancers',freelancers);
+  document.getElementById('profileMsg').innerText='Profile saved!';
+  renderTopFreelancers(); renderFreelancersList();
+});
+
+document.getElementById('postJob')?.addEventListener('click', ()=>{
+  if(!currentUser) return alert('Please login');
+  const t=document.getElementById('jobTitle').value.trim(), d=document.getElementById('jobDesc').value.trim();
+  if(!t||!d) return alert('Fill title & desc');
+  const j = {title:t,desc:d,postedBy:currentUser.username||'Client',location:document.getElementById('jobLocation')?document.getElementById('jobLocation').value:'',budget:document.getElementById('jobBudget')?document.getElementById('jobBudget').value:'',duration:'',skills:[],chat:[]};
+  jobs.unshift(j); safeSet('sm_jobs',jobs); renderJobs(); alert('Job posted');
+});
+
+function removeJob(i){ if(!confirm('Remove job?')) return; if(!currentUser) return alert('Login'); if(jobs[i].postedBy!==currentUser.username) return alert('Not your job'); jobs.splice(i,1); safeSet('sm_jobs',jobs); renderJobs(); }
+
+function openChat(i){
+  const j = jobs[i]; const out = document.getElementById('jobList'); out.innerHTML='';
+  const chatCard = document.createElement('div'); chatCard.className='card rgb-line';
+  chatCard.innerHTML = `<h3>Chat: ${esc(j.title)}</h3><div id="chatBox${i}" style="min-height:120px">${(j.chat||[]).map(m=>`<div><strong>${esc(m.by)}:</strong> ${esc(m.text)}</div>`).join('')}</div><div style="margin-top:8px"><input id="chatInput${i}" class="form-input" placeholder="Message..."></div><div style="margin-top:8px"><button class="btn btn-primary" onclick="sendMsg(${i})">Send</button> <button class="btn btn-ghost" onclick="renderJobs()">Back</button></div>`;
+  out.appendChild(chatCard);
+}
+
+function sendMsg(i){
+  const ip = document.getElementById('chatInput'+i); if(!ip) return;
+  const txt = ip.value.trim(); if(!txt) return;
+  jobs[i].chat = jobs[i].chat || []; jobs[i].chat.push({by: currentUser.username||'Guest', text: txt}); safeSet('sm_jobs',jobs); openChat(i);
+}
+
+/* freelancers interactions */
+function viewFreelancer(i){
+  const f = freelancers[i]; const out = document.getElementById('freelancerList'); out.innerHTML='';
+  out.innerHTML = `<div class="card rgb-line"><h3>${esc(f.name)}</h3><div class="small">${esc(f.expertise)} — ${esc(f.domain)}</div><div style="margin-top:8px">₹${esc(f.cost)} • Jobs: ${esc(f.jobs)}</div><h4 style="margin-top:12px">Rate</h4><select id="ratingSel"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select><button class="btn btn-primary" onclick="addRating(${i})">Submit</button><h4>Comments</h4>${(f.comments||[]).map(c=>`<div>${esc(c)}</div>`).join('')}<textarea id="commentText" class="form-input" placeholder="Write comment..."></textarea><div style="margin-top:8px"><button class="btn btn-ghost" onclick="addComment(${i})">Add Comment</button> <button class="btn btn-primary" onclick="hire(${i})">Hire</button></div></div>`;
+}
+function addRating(i){ const v=parseInt(document.getElementById('ratingSel').value||'0'); freelancers[i].ratings = freelancers[i].ratings||[]; freelancers[i].ratings.push(v); safeSet('sm_freelancers',freelancers); viewFreelancer(i); }
+function addComment(i){ const t=document.getElementById('commentText').value.trim(); if(!t) return; freelancers[i].comments = freelancers[i].comments||[]; freelancers[i].comments.push(t); safeSet('sm_freelancers',freelancers); viewFreelancer(i); }
+function hire(i){ freelancers[i].jobs = (freelancers[i].jobs||0)+1; safeSet('sm_freelancers',freelancers); alert('Hired '+freelancers[i].name); renderTopFreelancers(); renderFreelancersList(); }
+
+function searchFreelancers(){ const q = document.getElementById('searchBar')?document.getElementById('searchBar').value.toLowerCase():''; renderFreelancersList(freelancers.filter(f=> (f.name||'').toLowerCase().includes(q) || (f.expertise||'').toLowerCase().includes(q) || (f.domain||'').toLowerCase().includes(q) )); }
+function sortFreelancers(type){ if(type==='rating') freelancers.sort((a,b)=> ( (avg(b.ratings)||0) - (avg(a.ratings)||0) )); if(type==='jobs') freelancers.sort((a,b)=> (b.jobs||0)-(a.jobs||0)); if(type==='cost') freelancers.sort((a,b)=> (a.cost||0)-(b.cost||0)); renderFreelancersList(); }
+
+function renderAll(){ try{ renderTopFreelancers(); renderJobs(); renderFreelancersList(); }catch(e){ console.error(e); } }
+function activate(btn){ document.querySelectorAll('.menu button').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); const key = btn.getAttribute('data-key'); document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active')); const el = document.getElementById('panel-'+key); if(el) el.classList.add('active'); }
+
+/* ---- init ---- */
+document.addEventListener('DOMContentLoaded', ()=>{
+  if(currentUser){
+    afterLogin();
+  } else {
+    showPage('login');
+    document.getElementById('topActions').style.display='none';
+  }
+});
+</script>
+</body>
+</html>
